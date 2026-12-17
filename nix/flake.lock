@@ -17,6 +17,22 @@
         "type": "github"
       }
     },
+    "difit": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1787931182,
+        "narHash": "sha256-1EoC5t+8KjNmwKg5lFLig26tzCnp2byhkeGjctVdRls=",
+        "owner": "yoshiko-pg",
+        "repo": "difit",
+        "rev": "82a765c037ec28fe7fe90ab2f1e4b5748032b4fa",
+        "type": "github"
+      },
+      "original": {
+        "owner": "yoshiko-pg",
+        "repo": "difit",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -105,6 +121,7 @@
     },
     "root": {
       "inputs": {
+        "difit": "difit",
         "home-manager": "home-manager",
         "identity": "identity",
         "nix-darwin": "nix-darwin",

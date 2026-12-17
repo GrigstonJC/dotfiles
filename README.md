@@ -104,6 +104,15 @@ See `CLAUDE.md` for the package-placement rules (what goes in
 `home/common/`, `modules/darwin/`, or Homebrew) and the git workflow this
 repo follows.
 
+## difit (diff viewer)
+
+`difit` opens a GitHub-style view of a git diff in the browser: `difit .`
+(all uncommitted changes), `difit staged`, `difit main` / `difit feature main`,
+or `difit --pr <url>`. Its Claude Code skills (`difit`, `difit-review`) are
+installed in `~/.claude/skills/`. Both the CLI version and the skills move
+forward with `nix-update`. The first run on a machine needs network access,
+because it fetches the npm package.
+
 ## Troubleshooting
 
 **GNU-only flags fail after a macOS update** (e.g. `ll` →

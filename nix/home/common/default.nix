@@ -1,6 +1,7 @@
 { ... }:
 {
 	imports = [
+		./difit.nix
 		./editor.nix
 		./git.nix
 		./options.nix
