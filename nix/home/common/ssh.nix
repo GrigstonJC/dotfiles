@@ -3,6 +3,9 @@
 	programs.ssh = {
 		enable = true;
 		enableDefaultConfig = false;
+		# Machine-local hosts (not committed) go in ~/.ssh/config.local;
+		# ssh skips the Include when the file is missing.
+		includes = [ "~/.ssh/config.local" ];
 		settings."github.com" = {
 			IdentityFile = config.my.githubSshKey;
 			IdentitiesOnly = true;

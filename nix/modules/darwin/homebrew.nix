@@ -29,7 +29,7 @@
 			"granola"
 			"iterm2"
 			"libreoffice"
-			"neo4j"
+			"neo4j-desktop"
 			"numi"
 			"slack"
 			"spotify"
