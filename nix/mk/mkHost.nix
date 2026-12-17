@@ -48,7 +48,7 @@ nix-darwin.lib.darwinSystem {
       home-manager.useGlobalPkgs = true;
       home-manager.useUserPackages = true;
       home-manager.verbose = true;
-      home-manager.extraSpecialArgs = { host = namedHost; identity = identityValues; };
+      home-manager.extraSpecialArgs = { host = namedHost; identity = identityValues; difitSrc = inputs.difit; };
       home-manager.users.${username} = import ../home;
     }
   ];

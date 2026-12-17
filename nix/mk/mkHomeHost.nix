@@ -17,6 +17,6 @@ let
 in
 home-manager.lib.homeManagerConfiguration {
   inherit pkgs;
-  extraSpecialArgs = { host = namedHost; identity = identityValues; };
+  extraSpecialArgs = { host = namedHost; identity = identityValues; difitSrc = inputs.difit; };
   modules = [ ../home ];
 }

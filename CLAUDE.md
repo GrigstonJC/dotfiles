@@ -217,6 +217,19 @@ Adding a file under `nix/files/lazyvim/` is not enough — each path needs its o
 `home.file.".config/lazyvim/…".source` entry in `home/common/editor.nix`, or it never
 reaches `$HOME`.
 
+### difit
+
+`difit` (`home/common/difit.nix`) isn't in nixpkgs, and packaging it with
+`buildNpmPackage` (it's a pnpm monorepo) would mean bumping hashes by hand on
+every upgrade. Instead it's a `writeShellScriptBin` wrapper that runs
+`npx -y difit@<version>` against nix's `nodejs`. The version is read from
+`package.json` in the `difit` flake input (`flake = false`). That same input
+supplies the `skills/difit*` dirs symlinked into `~/.claude/skills/`, so the CLI
+and skills always come from one pinned upstream commit, and `nix flake update`
+bumps both. Each skill dir is copied separately with `builtins.path`, so the
+closure doesn't carry the whole repo. The input reaches home modules as
+`difitSrc` through `extraSpecialArgs` in both `mk/` builders.
+
 ### `nix/files/`
 
 Data consumed by modules, not modules themselves:

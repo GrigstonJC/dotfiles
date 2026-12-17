@@ -21,9 +21,16 @@
 			url = "path:./identity";
 			flake = false;
 		};
+
+		# difit (git diff web viewer): source for its Claude Code skills and the
+		# npm version the `difit` wrapper runs. Not a flake; not in nixpkgs.
+		difit = {
+			url = "github:yoshiko-pg/difit";
+			flake = false;
+		};
 	};
 
-	outputs = inputs@{ self, nix-darwin, nixpkgs, nix-homebrew, home-manager, identity }:
+	outputs = inputs@{ self, nix-darwin, nixpkgs, nix-homebrew, home-manager, identity, difit }:
 	let
 		mkHost = import ./mk/mkHost.nix { inherit inputs; };
 		mkHomeHost = import ./mk/mkHomeHost.nix { inherit inputs; };
