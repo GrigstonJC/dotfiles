@@ -273,6 +273,12 @@ Data consumed by modules, not modules themselves:
   don't rename it back to `lib/`.
 - **Never edit the generated dotfiles in `$HOME`.** `~/.p10k.zsh`, `~/.config/lazyvim/*`,
   and the zsh config are read-only `/nix/store` symlinks. Edit the source here, rebuild.
+  `~/.ssh/config` is one too, and it gets hit in practice: a tool that adds a host by
+  replacing the symlink with a regular file makes the next switch abort home-manager
+  activation ("would be clobbered") while the nix-darwin half still applies, so it's
+  easy to miss. Hosts that must not be committed (a VM name, zone, or a username
+  derived from an email) go in `~/.ssh/config.local`, which `home/common/ssh.nix`
+  `Include`s. Don't fix the error with `force = true`, because that deletes those hosts.
 - **A macOS update can silently replace nix-darwin's `/etc/zprofile` and `/etc/zshrc`**
   with Apple's stock files (seen on the 27.0.1 update; `/etc/zshenv` and `/etc/bashrc`
   survived as `/etc/static` symlinks). Stock `/etc/zprofile` runs `path_helper -s`, which
