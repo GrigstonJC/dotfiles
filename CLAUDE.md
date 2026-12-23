@@ -230,6 +230,18 @@ bumps both. Each skill dir is copied separately with `builtins.path`, so the
 closure doesn't carry the whole repo. The input reaches home modules as
 `difitSrc` through `extraSpecialArgs` in both `mk/` builders.
 
+### Claude Code configuration
+
+`home/common/claude.nix` links parts of `~/.claude/` to a clone of a separate
+private repository at `~/.config/claude-private`, with `mkOutOfStoreSymlink`.
+That content can describe employers' work, so it never enters this public repo
+or the Nix store: the module names only the paths. Out-of-store links also keep
+the files writable, so Claude's edits land in the clone and take effect without
+a rebuild. Nothing here reads the clone, so no flake input or override is
+needed, and evaluation works without it. `~/.claude/settings.json` is left
+unmanaged, because Claude Code rewrites it and may replace a link with a plain
+file.
+
 ### `nix/files/`
 
 Data consumed by modules, not modules themselves:

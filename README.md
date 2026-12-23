@@ -120,6 +120,28 @@ installed in `~/.claude/skills/`. Both the CLI version and the skills move
 forward with `nix-update`. The first run on a machine needs network access,
 because it fetches the npm package.
 
+## Claude Code configuration
+
+`~/.claude/CLAUDE.md`, `rules/`, `references/`, `employers/` and
+`hooks/employer-rules.sh` link to a private repository, which isn't part of
+this one. Once per machine, before switching, clone it:
+
+```sh
+gh repo clone GrigstonJC/claude-private ~/.config/claude-private
+```
+
+Without the clone the links are left dangling, and nothing else breaks.
+`~/.claude/settings.json` isn't managed here. On a new machine, add the hook
+to it by hand, under `hooks.SessionStart`:
+
+```json
+{ "type": "command", "command": "bash \"$HOME/.claude/hooks/employer-rules.sh\"", "timeout": 10 }
+```
+
+If a path above already exists as a plain file or a link you made, the switch
+stops with "would be clobbered": move it into the clone, delete it, and switch
+again.
+
 ## Troubleshooting
 
 **GNU-only flags fail after a macOS update** (e.g. `ll` →
