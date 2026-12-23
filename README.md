@@ -131,12 +131,17 @@ gh repo clone GrigstonJC/claude-private ~/.config/claude-private
 ```
 
 Without the clone the links are left dangling, and nothing else breaks.
-`~/.claude/settings.json` isn't managed here. On a new machine, add the hook
-to it by hand, under `hooks.SessionStart`:
+`~/.claude/settings.json` isn't managed here. On a new machine, add two hooks
+to it by hand, under `hooks.SessionStart`: one pulls the clone, the other
+loads the employer rules.
 
 ```json
+{ "type": "command", "command": "git -C \"$HOME/.config/claude-private\" pull --ff-only --quiet >/dev/null 2>&1 || true", "timeout": 10 },
 { "type": "command", "command": "bash \"$HOME/.claude/hooks/employer-rules.sh\"", "timeout": 10 }
 ```
+
+On a machine that already has its own Claude Code setup, follow
+`docs/joining-a-machine.md` in the clone instead.
 
 If a path above already exists as a plain file or a link you made, the switch
 stops with "would be clobbered": move it into the clone, delete it, and switch
