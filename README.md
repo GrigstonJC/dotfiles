@@ -152,10 +152,19 @@ again.
 **GNU-only flags fail after a macOS update** (e.g. `ll` →
 `ls: unrecognized option --group-directories-first`). The update replaced
 nix-darwin's `/etc/zprofile`/`/etc/zshrc`, putting `/bin` ahead of nix on
-PATH. Move Apple's copies aside, re-switch, and open a new terminal:
+PATH. Move Apple's copies aside and re-switch with the full command, replacing
+`<host>` with this machine's host (`echo $DOTFILES_HOST` shows it). `nix-switch`
+itself fails in this state, because BSD `stat` doesn't take its GNU flags. The
+date in each backup name keeps an earlier update's copies from being
+overwritten.
 
 ```sh
-sudo mv /etc/zprofile /etc/zprofile.before-nix-darwin.macos-update
-sudo mv /etc/zshrc   /etc/zshrc.before-nix-darwin.macos-update
-nix-switch
+sudo mv /etc/zprofile "/etc/zprofile.before-nix-darwin.macos-update-$(date +%F)"
+sudo mv /etc/zshrc   "/etc/zshrc.before-nix-darwin.macos-update-$(date +%F)"
+sudo /run/current-system/sw/bin/darwin-rebuild switch \
+  --flake ~/.config/dotfiles/nix#<host> \
+  --override-input identity "path:$HOME/.config/dotfiles-identity"
 ```
+
+Then open a new terminal. A tmux server started before the fix passes the old
+PATH to every pane, so start a new one.
