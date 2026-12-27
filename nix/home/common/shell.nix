@@ -20,6 +20,11 @@
 
 	programs.zsh = {
 		enable = true;
+		# Docker Desktop's CLI tools; Docker Desktop would otherwise append this
+		# to a hand-edited ~/.zprofile, which blocks home-manager activation.
+		profileExtra = ''
+			export PATH="$PATH:$HOME/.docker/bin"
+		'';
 		initContent = pkgs.lib.mkBefore ''
 			# Use the right tmux config
 			export TMUX_CONFIG_DIR="$HOME/.config/tmux"
