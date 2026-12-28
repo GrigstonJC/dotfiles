@@ -44,7 +44,8 @@ nix flake check
 nix flake update
 ```
 
-There is no test suite, linter, or CI. `darwin-rebuild build` is the primary
+There is no linter or CI, and the only tests cover the Claude settings merge
+script (see Claude Code configuration). `darwin-rebuild build` is the primary
 verification step: it catches evaluation and build errors without touching the live
 system. `nix store diff-closures <old-result> <new-result>` is the way to confirm a
 structural change didn't alter what actually gets installed — see Gotchas.
@@ -238,9 +239,22 @@ That content can describe employers' work, so it never enters this public repo
 or the Nix store: the module names only the paths. Out-of-store links also keep
 the files writable, so Claude's edits land in the clone and take effect without
 a rebuild. Nothing here reads the clone, so no flake input or override is
-needed, and evaluation works without it. `~/.claude/settings.json` is left
-unmanaged, because Claude Code rewrites it and may replace a link with a plain
-file.
+needed, and evaluation works without it.
+
+`~/.claude/settings.json` can't be a link, because Claude Code rewrites it and
+may replace a link with a plain file. Instead, the `claudeSettings` activation
+step runs `nix/files/claude_settings_merge.py`, which merges the clone's
+`settings/base.json` and each `settings/employers/*.json` into the file in
+place. The shared files combine key by key with arrays concatenated, and two
+files that give one key different values are an error. In the merge, a shared
+value overwrites the local one, and local keys and array items stay. The step
+records what it applied in `~/.claude/.shared-settings-applied.json`, and the
+next merge first removes what that record lists. Without the record, an entry
+deleted from the shared files would stay on every machine, which is the same
+trap as `CustomUserPreferences` (see Gotchas). The script replaces `$HOME` in
+shared strings, because the marketplace `directory` path isn't expanded by a
+shell. A failed merge prints a message and doesn't stop activation. Run its
+tests with `python -m pytest nix/files` under a Python that has pytest.
 
 ### `nix/files/`
 
@@ -248,6 +262,7 @@ Data consumed by modules, not modules themselves:
 
 - `aerospace.toml` — AeroSpace tiling-WM config, pulled in with `pkgs.lib.importTOML`
   by `modules/darwin/aerospace.nix`. Edits require a rebuild.
+- `claude_settings_merge.py` and its tests — see Claude Code configuration.
 - `p10k.zsh` — the powerlevel10k theme, symlinked to `~/.p10k.zsh` by
   `home/common/shell.nix` and sourced at the end of the zsh `initContent`.
 - `lazyvim/**` — see Neovim above.

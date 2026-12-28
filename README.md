@@ -122,23 +122,21 @@ because it fetches the npm package.
 
 ## Claude Code configuration
 
-`~/.claude/CLAUDE.md`, `rules/`, `references/`, `employers/` and
-`hooks/employer-rules.sh` link to a private repository, which isn't part of
-this one. Once per machine, before switching, clone it:
+`~/.claude/CLAUDE.md`, `rules/`, `references/`, `employers/`,
+`hooks/employer-rules.sh` and `statusline-command.sh` link to a private
+repository, which isn't part of this one. Once per machine, before switching,
+clone it:
 
 ```sh
 gh repo clone GrigstonJC/claude-private ~/.config/claude-private
 ```
 
-Without the clone the links are left dangling, and nothing else breaks.
-`~/.claude/settings.json` isn't managed here. On a new machine, add two hooks
-to it by hand, under `hooks.SessionStart`: one pulls the clone, the other
-loads the employer rules.
-
-```json
-{ "type": "command", "command": "git -C \"$HOME/.config/claude-private\" pull --ff-only --quiet >/dev/null 2>&1 || true", "timeout": 10 },
-{ "type": "command", "command": "bash \"$HOME/.claude/hooks/employer-rules.sh\"", "timeout": 10 }
-```
+Each switch also merges the clone's shared settings (`settings/base.json` and
+every file in `settings/employers/`) into `~/.claude/settings.json`. Settings
+only one machine has stay in that file, and the previous version is kept as
+`~/.claude/settings.json.pre-merge`. To change a shared setting, edit the clone
+and switch again. Without the clone the links are left dangling and
+`settings.json` is left alone; nothing else breaks.
 
 On a machine that already has its own Claude Code setup, follow
 `docs/joining-a-machine.md` in the clone instead.
