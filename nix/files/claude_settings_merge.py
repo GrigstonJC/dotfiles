@@ -1,3 +1,8 @@
+"""Merges the shared Claude Code settings from a claude-private clone into settings.json.
+
+Run as `python3 claude_settings_merge.py <clone path> <settings path>`.
+"""
+
 import json
 import os
 import sys
@@ -10,10 +15,23 @@ BACKUP_SUFFIX = ".pre-merge"
 
 
 class SettingsConflictError(Exception):
-    pass
+    """Two shared settings files give one key different values or types."""
 
 
 def merge_shared_settings(clone_path: Path, settings_path: Path, home_path: Path) -> None:
+    """Merges the clone's shared settings into the settings file, keeping its local settings.
+
+    Without the clone's `settings/base.json`, prints a note and leaves the settings file alone.
+
+    Combines `settings/base.json` with every `settings/employers/*.json`, replacing `$HOME` in
+    their strings with `home_path`. A shared value overwrites the local one; local keys and array
+    items stay. What a previous merge applied and the shared files no longer hold is removed,
+    using a record kept beside the settings file. When anything changes, the previous settings
+    are kept beside the file with a `.pre-merge` suffix.
+
+    Raises:
+        SettingsConflictError: Two shared files give one key different values or types.
+    """
     base_file_path = clone_path / "settings" / "base.json"
     fragment_file_paths = sorted((clone_path / "settings" / "employers").glob("*.json"))
     record_file_path = settings_path.with_name(RECORD_FILE_NAME)
