@@ -51,6 +51,12 @@
 			# Use powerlevel10k theme
 			source ~/.p10k.zsh
 
+			# Option + left/right moves by word in terminals that send the xterm
+			# codes for these keys (iTerm2). Names the emacs keymap because
+			# oh-my-zsh selects it after this block runs.
+			bindkey -M emacs '^[[1;3D' backward-word
+			bindkey -M emacs '^[[1;3C' forward-word
+
 			# Nix rebuild. Targets ${host.name} — baked in at switch time by
 			# mk/mkHost.nix (this file is home-manager's initContent, so
 			# ${host.name} is Nix interpolation, resolved before this ever
