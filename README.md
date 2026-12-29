@@ -154,6 +154,9 @@ you want to keep into that file, move the existing one aside, and switch again.
 After a switch, `herdr server reload-config` applies the new config to a herdr
 server that is already running.
 
+In iTerm2, set Left Option key to `Esc+` (Settings > Profiles > Keys). Otherwise
+Option + O types `ø` instead of acting as the second prefix in herdr and tmux.
+
 ## Troubleshooting
 
 **GNU-only flags fail after a macOS update** (e.g. `ll` →
