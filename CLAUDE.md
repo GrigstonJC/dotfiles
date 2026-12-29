@@ -137,9 +137,9 @@ nix/
   home/
     default.nix           picks common + platform + profile for one host
     common/                the portable core — works on Darwin and Linux
-    darwin/, linux/        platform-only home-manager config (both empty stubs today)
+    darwin/, linux/        platform-only home-manager config (linux is an empty stub today)
     profiles/<name>.nix    profile-only home-manager config (all empty today)
-  files/                  data files modules import/symlink (p10k, lazyvim, aerospace)
+  files/                  data files modules import/symlink (p10k, lazyvim, aerospace, herdr)
 ```
 
 `nix/flake.nix` calls `mk/mkHost.nix` for each macOS host and `mk/mkHomeHost.nix` for
@@ -263,6 +263,10 @@ Data consumed by modules, not modules themselves:
 - `aerospace.toml` — AeroSpace tiling-WM config, pulled in with `pkgs.lib.importTOML`
   by `modules/darwin/aerospace.nix`. Edits require a rebuild.
 - `claude_settings_merge.py` and its tests — see Claude Code configuration.
+- `herdr.toml` — herdr's config, with tmux's stock keys, symlinked to
+  `~/.config/herdr/config.toml` by `home/darwin/herdr.nix`. Darwin-only because
+  herdr comes from Homebrew. The link is read-only, so changes made in herdr's
+  settings screen can't be saved; edit the source here instead.
 - `p10k.zsh` — the powerlevel10k theme, symlinked to `~/.p10k.zsh` by
   `home/common/shell.nix` and sourced at the end of the zsh `initContent`.
 - `lazyvim/**` — see Neovim above.

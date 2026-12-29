@@ -145,6 +145,18 @@ If a path above already exists as a plain file or a link you made, the switch
 stops with "would be clobbered": move it into the clone, delete it, and switch
 again.
 
+## herdr
+
+herdr uses tmux's stock keys, set in `nix/files/herdr.toml`. If the switch stops
+with "would be clobbered" for `~/.config/herdr/config.toml`, copy any settings
+you want to keep into that file, move the existing one aside, and switch again.
+
+After a switch, `herdr server reload-config` applies the new config to a herdr
+server that is already running.
+
+In iTerm2, set Left Option key to `Esc+` (Settings > Profiles > Keys). Otherwise
+Option + O types `ø` instead of acting as the second prefix in herdr and tmux.
+
 ## Troubleshooting
 
 **GNU-only flags fail after a macOS update** (e.g. `ll` →

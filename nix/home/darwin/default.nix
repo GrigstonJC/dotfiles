@@ -1,5 +1,5 @@
 # Darwin-only home-manager config.
 { ... }:
 {
-	imports = [ ./ghostty.nix ];
+	imports = [ ./ghostty.nix ./herdr.nix ];
 }

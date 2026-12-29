@@ -1,0 +1,48 @@
+onboarding = false
+
+# tmux's stock keys. A tmux session corresponds to a herdr workspace, and a
+# tmux window to a herdr tab.
+[keys]
+# The same two prefixes as home/common/tmux.nix.
+prefix = ["ctrl+b", "alt+o"]
+
+# Panes
+split_vertical = "prefix+%"
+split_horizontal = "prefix+\""
+focus_pane_left = ["prefix+left", "prefix+h"]
+focus_pane_down = ["prefix+down", "prefix+j"]
+focus_pane_up = ["prefix+up", "prefix+k"]
+focus_pane_right = ["prefix+right", "prefix+l"]
+cycle_pane_next = "prefix+o"
+last_pane = "prefix+;"
+swap_pane_left = ["prefix+{", "prefix+shift+h"]
+swap_pane_right = ["prefix+}", "prefix+shift+l"]
+resize_pane_left = ["prefix+ctrl+left", "prefix+alt+left"]
+resize_pane_down = ["prefix+ctrl+down", "prefix+alt+down"]
+resize_pane_up = ["prefix+ctrl+up", "prefix+alt+up"]
+resize_pane_right = ["prefix+ctrl+right", "prefix+alt+right"]
+
+# Tabs
+close_tab = "prefix+&"
+rename_tab = "prefix+,"
+
+# Workspaces
+workspace_picker = "prefix+s"
+goto = ["prefix+w", "prefix+g"]
+previous_workspace = "prefix+("
+next_workspace = "prefix+)"
+rename_workspace = "prefix+$"
+detach = "prefix+d"
+
+# Herdr actions whose default keys are used above.
+settings = "prefix+shift+s"
+open_notification_target = "prefix+shift+o"
+
+# Move the pane to its own tab, like tmux's break-pane.
+[[keys.command]]
+key = "prefix+!"
+type = "shell"
+command = '"$HERDR_BIN_PATH" pane move "$HERDR_ACTIVE_PANE_ID" --new-tab --focus'
+
+[ui]
+prompt_new_tab_name = false
