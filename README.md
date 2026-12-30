@@ -134,9 +134,21 @@ gh repo clone GrigstonJC/claude-private ~/.config/claude-private
 Each switch also merges the clone's shared settings (`settings/base.json` and
 every file in `settings/employers/`) into `~/.claude/settings.json`. Settings
 only one machine has stay in that file, and the previous version is kept as
-`~/.claude/settings.json.pre-merge`. To change a shared setting, edit the clone
-and switch again. Without the clone the links are left dangling and
+`~/.claude/settings.json.pre-merge`. Without the clone the links are left dangling and
 `settings.json` is left alone; nothing else breaks.
+
+Between switches, `claude-sync` pulls the clone and merges the shared settings.
+Each new Claude Code session runs it at start, so changes pushed from another
+machine need no switch. To bring a running session up to date, run
+`! claude-sync` in it; instruction changes then arrive with the next message. A
+setting you change on this machine (in `/config`, for example) stays until the
+shared value itself changes; to share it, edit the clone's settings instead.
+
+To run `claude-sync` every 5 minutes in the background as well, set
+`my.claudeSync.background = true;` for the host or profile and switch. If GitHub
+can't be reached, each run tries again next time. The log is
+`~/Library/Logs/claude-private-sync.log` on macOS and
+`journalctl --user -u claude-private-sync` on Linux.
 
 On a machine that already has its own Claude Code setup, follow
 `docs/joining-a-machine.md` in the clone instead.

@@ -247,7 +247,9 @@ step runs `nix/files/claude_settings_merge.py`, which merges the clone's
 `settings/base.json` and each `settings/employers/*.json` into the file in
 place. The shared files combine key by key with arrays concatenated, and two
 files that give one key different values are an error. In the merge, a shared
-value overwrites the local one, and local keys and array items stay. The step
+value overwrites the local one, unless the local one changed since the last
+merge and the shared one didn't, so a change made in `/config` survives the
+next sync. Local keys and array items stay. The step
 records what it applied in `~/.claude/.shared-settings-applied.json`, and the
 next merge first removes what that record lists. Without the record, an entry
 deleted from the shared files would stay on every machine, which is the same
@@ -255,6 +257,20 @@ trap as `CustomUserPreferences` (see Gotchas). The script replaces `$HOME` in
 shared strings, because the marketplace `directory` path isn't expanded by a
 shell. A failed merge prints a message and doesn't stop activation. Run its
 tests with `python -m pytest nix/files` under a Python that has pytest.
+
+Between switches, the `claude-sync` command runs the same merge after
+`git pull --ff-only` in the clone. The clone's session start hook calls it, so
+a push from another machine needs no switch, and `my.claudeSync.background`
+(off by default) adds a launchd agent (macOS) or systemd user timer (Linux)
+that runs it every 5 minutes. That job is optional because Claude Code applies
+most `settings.json` edits to running sessions on its own and the instruction
+hook covers running conversations once the clone is pulled, so the job only
+saves running `claude-sync` by hand. The script calls `git`, `python3` and
+`date` by store path, since launchd starts jobs with a minimal PATH; git
+authenticates through the `gh` credential helper in the user's git config. Its
+low-speed limit ends a pull that GitHub accepts but then stalls, which would
+otherwise hang and block later runs. A failed pull or merge logs a dated line
+after git's or Python's own error output, and the next run tries again.
 
 ### `nix/files/`
 
