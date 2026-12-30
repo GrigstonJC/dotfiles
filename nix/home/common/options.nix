@@ -15,6 +15,18 @@
 		'';
 	};
 
+	options.my.claudeSync.background = lib.mkOption {
+		type = lib.types.bool;
+		default = false;
+		description = ''
+			Whether a background job runs `claude-sync` every 5 minutes, so
+			running Claude Code sessions get changes pushed from another machine
+			without anyone running it. Without the job, each new session runs it
+			at start, and `claude-sync` (or `! claude-sync` in Claude Code) runs
+			it by hand. Set it per host or profile.
+		'';
+	};
+
 	options.my.githubSshKey = lib.mkOption {
 		type = lib.types.str;
 		default = "~/.ssh/id_ed25519";

@@ -147,6 +147,41 @@ class TestMergeSharedSettings:
         merge_shared_settings(build_clone(tmp_path / "second", {}), settings_path, HOME_PATH)
         assert read_json(settings_path) == expected_settings
 
+    def test_keeps_a_scalar_changed_locally_since_the_last_merge(self, tmp_path: Path):
+        clone_path = build_clone(tmp_path / "clone", {"model": "opus"})
+        settings_path = tmp_path / "settings.json"
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        settings_path.write_text('{"model": "sonnet"}')
+        expected_settings = {"model": "sonnet"}
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        assert read_json(settings_path) == expected_settings
+
+    def test_keeps_a_nested_scalar_changed_locally_since_the_last_merge(self, tmp_path: Path):
+        clone_path = build_clone(tmp_path / "clone", {"env": {"MODEL": "opus", "REGION": "east"}})
+        settings_path = tmp_path / "settings.json"
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        settings_path.write_text('{"env": {"MODEL": "sonnet", "REGION": "east"}}')
+        expected_settings = {"env": {"MODEL": "sonnet", "REGION": "east"}}
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        assert read_json(settings_path) == expected_settings
+
+    def test_applies_a_shared_scalar_changed_since_the_last_merge_over_a_local_change(self, tmp_path: Path):
+        settings_path = tmp_path / "settings.json"
+        merge_shared_settings(build_clone(tmp_path / "first", {"model": "opus"}), settings_path, HOME_PATH)
+        settings_path.write_text('{"model": "sonnet"}')
+        expected_settings = {"model": "haiku"}
+        merge_shared_settings(build_clone(tmp_path / "second", {"model": "haiku"}), settings_path, HOME_PATH)
+        assert read_json(settings_path) == expected_settings
+
+    def test_records_the_shared_value_when_a_local_change_is_kept(self, tmp_path: Path):
+        clone_path = build_clone(tmp_path / "clone", {"model": "opus"})
+        settings_path = tmp_path / "settings.json"
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        settings_path.write_text('{"model": "sonnet"}')
+        expected_record = {"model": "opus"}
+        merge_shared_settings(clone_path, settings_path, HOME_PATH)
+        assert read_json(tmp_path / RECORD_FILE_NAME) == expected_record
+
     def test_records_the_shared_settings_it_applied(self, tmp_path: Path):
         clone_path = build_clone(tmp_path / "clone", {"model": "opus"}, {"work": {"theme": "dark"}})
         settings_path = tmp_path / "settings.json"

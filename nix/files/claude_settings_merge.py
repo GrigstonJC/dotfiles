@@ -24,8 +24,9 @@ def merge_shared_settings(clone_path: Path, settings_path: Path, home_path: Path
     Without the clone's `settings/base.json`, prints a note and leaves the settings file alone.
 
     Combines `settings/base.json` with every `settings/employers/*.json`, replacing `$HOME` in
-    their strings with `home_path`. A shared value overwrites the local one; local keys and array
-    items stay. What a previous merge applied and the shared files no longer hold is removed,
+    their strings with `home_path`. A shared value overwrites the local one, unless the user changed
+    the local one since the last merge and the shared value is still the one that merge applied;
+    local keys and array items stay. What a previous merge applied and the shared files no longer hold is removed,
     using a record kept beside the settings file. When anything changes, the previous settings
     are kept beside the file with a `.pre-merge` suffix.
 
@@ -56,7 +57,8 @@ def merge_shared_settings(clone_path: Path, settings_path: Path, home_path: Path
     )
 
     merged_settings = _overlay_settings(
-        _remove_applied_settings(local_settings, applied_settings), shared_settings
+        _remove_applied_settings(local_settings, applied_settings),
+        _remove_locally_overridden_settings(shared_settings, local_settings, applied_settings),
     )
 
     if merged_settings == local_settings and shared_settings == applied_settings:
@@ -151,6 +153,30 @@ def _remove_applied_settings(
                 remaining_settings[key] = remaining_items
         elif value != applied_value:
             remaining_settings[key] = value
+    return remaining_settings
+
+
+# Removes from the shared settings each scalar the user changed locally since the last merge,
+# while the shared value stayed the same, so the local change wins until the shared value changes.
+def _remove_locally_overridden_settings(
+    shared_settings: dict[str, JSON], local_settings: dict[str, JSON], applied_settings: dict[str, JSON]
+) -> dict[str, JSON]:
+    remaining_settings: dict[str, JSON] = {}
+    for key, shared_value in shared_settings.items():
+        local_value = local_settings.get(key)
+        applied_value = applied_settings.get(key)
+        if isinstance(shared_value, dict) and isinstance(local_value, dict) and isinstance(applied_value, dict):
+            remaining_settings[key] = _remove_locally_overridden_settings(shared_value, local_value, applied_value)
+        elif (
+            not isinstance(shared_value, (dict, list))
+            and key in local_settings
+            and key in applied_settings
+            and shared_value == applied_value
+            and local_value != applied_value
+        ):
+            continue
+        else:
+            remaining_settings[key] = shared_value
     return remaining_settings
 
 
