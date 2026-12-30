@@ -253,7 +253,17 @@ next merge first removes what that record lists. Without the record, an entry
 deleted from the shared files would stay on every machine, which is the same
 trap as `CustomUserPreferences` (see Gotchas). The script replaces `$HOME` in
 shared strings, because the marketplace `directory` path isn't expanded by a
-shell. A failed merge prints a message and doesn't stop activation. Run its
+shell. A failed merge prints a message and doesn't stop activation.
+
+Between switches, a launchd agent (macOS) or systemd user timer (Linux) runs
+the same merge every 5 minutes after `git pull --ff-only` in the clone, so a
+push from another machine needs no switch. It's a background job rather than a
+Claude Code hook because Claude Code applies most `settings.json` edits to
+running sessions on its own, and a job keeps network access out of the
+conversation. The script calls `git`, `python3` and `date` by store path,
+since launchd starts jobs with a minimal PATH; git authenticates through the
+`gh` credential helper in the user's git config. A failed pull or merge logs
+one dated line, and the next run tries again. Run its
 tests with `python -m pytest nix/files` under a Python that has pytest.
 
 ### `nix/files/`
